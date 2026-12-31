@@ -159,9 +159,10 @@ private:
                                 ([&]{
                                     if constexpr (!Gen::kick_is_dominated<p, r, d, kickTable, i>()) {
                                         constexpr auto kick = kickTable[r][i] + off;
-                                        result |= temp.template shift<kick.x, kick.y>();
+                                        constexpr int dx = kick.x, dy = kick.y;
+                                        result |= temp.template shift<dx, dy>();
                                         if constexpr (i != sizeof...(i) - 1)
-                                            temp &= ~usable[r1c].template shift<-kick.x, -kick.y>();
+                                            temp &= ~usable[r1c].template shift<-dx, -dy>();
                                     }
                                 }(), ...);
                             }(std::make_index_sequence<kickSize>());
@@ -322,7 +323,8 @@ private:
                                 ([&] {
                                     if constexpr (!Gen::kick_is_dominated<p, r, d, kickTable, i>()) {
                                         constexpr auto kick = kickTable[r][i] + off;
-                                        const BoardT m = temp.template shift<kick.x, kick.y>();
+                                        constexpr int dx = kick.x, dy = kick.y;
+                                        const BoardT m = temp.template shift<dx, dy>();
                                         result |= m;
 
                                         const BoardT spun = m & spins;
@@ -335,7 +337,7 @@ private:
                                         }
 
                                         if constexpr (i != sizeof...(i) - 1)
-                                            temp &= ~usable[r1].template shift<-kick.x, -kick.y>();
+                                            temp &= ~usable[r1].template shift<-dx, -dy>();
                                     }
                                 }(), ...);
                             }(std::make_index_sequence<kickSize>());

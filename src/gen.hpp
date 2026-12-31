@@ -214,10 +214,12 @@ constexpr std::array<OffsetsRot<6>, 2> kicks180 = {{
 }};
 #undef e
 
+// MSVC instantiates these lookups even inside the discarded rotation
+// branch for O. Its unused table index is the ordinary non-I index.
 template<typename RulesT, Piece p>
 requires Ruleset<RulesT>
 consteval size_t kick_index() {
-    static_assert(p.is_ok() && p != Piece::O);
+    static_assert(p.is_ok());
 
     if constexpr (p != Piece::I)
         return 0;
@@ -231,7 +233,7 @@ consteval size_t kick_index() {
 
 template <Piece p>
 consteval size_t kick180_index() {
-    static_assert(p.is_ok() && p != Piece::O);
+    static_assert(p.is_ok());
     return p == Piece::I;
 }
 
