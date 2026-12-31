@@ -27,9 +27,14 @@ APP_BINS = $(patsubst %, $(BUILD_DIR)/%, $(APP_NAMES))
 APP_OBJS = $(patsubst %.cpp, $(OBJ_DIR)/%.o, $(APP_SRCS))
 DEPS = $(APP_OBJS:.o=.d)
 
-.PHONY: all clean help $(APP_NAMES)
+.PHONY: all clean help test $(APP_NAMES)
 
 all: help
+
+test:
+	@mkdir -p $(BUILD_DIR)
+	$(CXX) $(FLAGS) tests/rules.cpp -o $(BUILD_DIR)/rules-$(backend)
+	$(BUILD_DIR)/rules-$(backend)
 
 $(APP_NAMES): %: $(BUILD_DIR)/%
 
@@ -57,6 +62,7 @@ help:
 	@echo "Available apps:"
 	@$(foreach app,$(APP_NAMES),echo "  $(app)";)
 	@echo ""
+	@echo "  test - run rule and pathfinding tests for the selected backend"
 	@echo "Other targets:"
 	@echo "  help              Show this message (default)"
 	@echo "  clean             Remove all build artifacts"
