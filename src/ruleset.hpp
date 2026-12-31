@@ -16,7 +16,8 @@ enum class KickRule {
 
 enum class SpinRule {
     NONE,
-    TSPIN
+    TSPIN,
+    ALL_MINI_PLUS
 };
 
 } // namespace Policy
@@ -26,6 +27,7 @@ struct RulesetBase {
     static constexpr Policy::SpinRule SPINS = Policy::SpinRule::NONE;
     static constexpr int SPAWN_Y = -1;
     static constexpr bool ENABLE_180 = false;
+    static constexpr bool SONIC_DROP = false;
 };
 
 template <typename R>
@@ -36,5 +38,21 @@ concept Ruleset = requires {
     { R::ENABLE_180 } -> std::convertible_to<bool>;
 } && (R::KICKS != Policy::KickRule::UNSPECIFIED)
   && (R::SPAWN_Y >= 0 && R::SPAWN_Y < ROW_NB);
+
+// Existing structural rulesets need not inherit RulesetBase.
+namespace Policy {
+
+template <Ruleset R>
+constexpr bool sonic_drop = [] {
+    if constexpr (requires { R::SONIC_DROP; })
+        return R::SONIC_DROP;
+    return false;
+}();
+
+template <Ruleset R, Piece p>
+constexpr bool tracks_spin = R::SPINS == SpinRule::ALL_MINI_PLUS ||
+    (p == Piece::T && R::SPINS == SpinRule::TSPIN);
+
+} // namespace Policy
 
 } // namespace Cobra

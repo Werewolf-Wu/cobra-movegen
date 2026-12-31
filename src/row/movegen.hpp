@@ -2,6 +2,8 @@
 
 #include "../header.hpp"
 #include "../gen.hpp"
+#include "../path_search.hpp"
+#include "board.hpp"
 #include "../ruleset.hpp"
 
 #include <algorithm>
@@ -19,7 +21,7 @@ requires Ruleset<RulesT>
 class MoveList {
 private:
     static constexpr bool checkTspin = (p == Piece::T) && (RulesT::SPINS == Policy::SpinRule::TSPIN);
-    static constexpr auto sMul = checkTspin ? SpinType::size : 1;
+    static constexpr auto sMul = Policy::tracks_spin<RulesT, p> ? SpinType::size : 1;
     static constexpr auto cSize = Gen::canonical_size<p>();
     static constexpr auto sSize = Gen::search_size<p>();
     using CSB = Gen::SmearedBoard<BoardT, cSize>;
@@ -444,7 +446,9 @@ private:
 
 public:
     MoveList(const BoardT b, const int y, const int force = 0) {
-        if constexpr (checkTspin)
+        if constexpr (PathFinder::detail::enumerate_by_path<RulesT, p>)
+            PathFinder::detail::enumerate<RulesT, p>(b, force, moves);
+        else if constexpr (checkTspin)
             generate_tspins(b, y, force);
         else
             generate(b, y, force);
