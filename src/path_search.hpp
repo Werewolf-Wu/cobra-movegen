@@ -10,7 +10,6 @@
 #include <cassert>
 #include <cstddef>
 #include <cstdint>
-#include <deque>
 #include <limits>
 #include <utility>
 #include <vector>
@@ -72,17 +71,23 @@ Inputs search(const BoardT& b, const bool useFinesse, const int force, Visit&& v
 
     // At one pose, a slide and a final rotation can produce distinct locks.
     std::array<Gen::SmearedBoard<BoardT, sSize>, spinMul> searched{};
-    std::deque<GhostMove> leaf;
+    std::vector<GhostMove> queue;
+    queue.reserve(128);
+    size_t head = 0;
     std::vector<PathNode> internal;
     if constexpr (trace)
         internal.reserve(256);
 
-    leaf.push_back({Rotation::NORTH, Gen::SPAWN_X, spawn, GhostMove::root(), SpinType::NONE});
+    queue.emplace_back(Rotation::NORTH, Gen::SPAWN_X, spawn, GhostMove::root(), SpinType::NONE);
     searched[SpinType::NONE][Rotation::NORTH].set(Gen::SPAWN_X, spawn);
 
-    while (!leaf.empty()) {
-        GhostMove m = leaf.front();
-        leaf.pop_front();
+    while (head < queue.size()) {
+        GhostMove m = queue[head++];
+        // At half capacity we move at most as many entries as we consumed.
+        if (2 * head >= queue.capacity()) {
+            queue.erase(queue.begin(), queue.begin() + static_cast<std::ptrdiff_t>(head));
+            head = 0;
+        }
 
         auto update = [&]<Input input>(const GhostMove& l) {
             assert(is_ok_x(l.x));
@@ -97,19 +102,22 @@ Inputs search(const BoardT& b, const bool useFinesse, const int force, Visit&& v
                     index = static_cast<uint16_t>(internal.size());
                     internal.push_back({input, l.prev});
                 }
-                leaf.emplace_back(l.r, l.x, l.y, index, l.s);
+                queue.emplace_back(l.r, l.x, l.y, index, l.s);
             }
         };
 
         const auto orientation = Gen::canonical_r<p>(m.r);
-        int floor = m.y;
-        while (floor > 0 && usable[orientation].get(m.x, floor - 1))
-            --floor;
+        int dropY = m.y;
+        while (dropY > 0 && usable[orientation].get(m.x, dropY - 1)) {
+            --dropY;
+            if constexpr (!trace && !Policy::sonic_drop<RulesT>)
+                break;
+        }
 
-        // A zero-distance hard drop retains the last rotation.
-        const SpinType spin = floor == m.y ? m.s : SpinType(SpinType::NONE);
-        if (visit(orientation, m.x, floor, spin)) {
-            if constexpr (trace) {
+        if constexpr (trace) {
+            // A zero-distance hard drop retains the last rotation.
+            const SpinType spin = dropY == m.y ? m.s : SpinType(SpinType::NONE);
+            if (visit(orientation, m.x, dropY, spin)) {
                 Inputs result;
                 for (uint16_t i = m.prev; i != GhostMove::root(); i = internal[i].prev)
                     result.push_back(internal[i].input);
@@ -117,6 +125,9 @@ Inputs search(const BoardT& b, const bool useFinesse, const int force, Visit&& v
                 result.push_back(Input::HARD_DROP);
                 return result;
             }
+        } else if (dropY == m.y) {
+            // Soft drops reach every projected lock and clear the spin on descent.
+            visit(orientation, m.x, m.y, m.s);
         }
 
         m.s = SpinType::NONE;
@@ -222,9 +233,9 @@ Inputs search(const BoardT& b, const bool useFinesse, const int force, Visit&& v
             shift.template operator()<1, Input::SHIFT_RIGHT>();
         }
 
-        if (floor < m.y) {
+        if (dropY < m.y) {
             GhostMove l = m;
-            l.y = static_cast<int8_t>(Policy::sonic_drop<RulesT> ? floor : m.y - 1);
+            l.y = static_cast<int8_t>(Policy::sonic_drop<RulesT> ? dropY : m.y - 1);
             update.template operator()<Input::SOFT_DROP>(l);
         }
     }

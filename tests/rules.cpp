@@ -70,6 +70,7 @@ void test() {
     // The T touches two occupied corners and cannot translate in any direction.
     const auto slot = board({0, 0, 4, 0, 1, 2});
     expect<Piece::T>("two-corner mini", slot, Rotation::NORTH, 3, 1, SpinType::MINI);
+    expect<Piece::T, Step>("step drop into mini", slot, Rotation::NORTH, 3, 1, SpinType::MINI);
     expect<Piece::T, Corners>("corner-only T", slot, Rotation::NORTH, 3, 1, SpinType::MINI, false);
     expect<Piece::T>("two corners cannot score full", slot, Rotation::NORTH, 3, 1, SpinType::FULL, false);
     expect<Piece::T>("fin kick", board({0, 0, 0, 0, 0, 5, 16, 17, 0, 4}),
@@ -77,6 +78,8 @@ void test() {
     const auto wall = board({0, 0, 0, 0, 0, 0, 0, 0, 6, 3});
     expect<Piece::T>("wall mini", wall, Rotation::WEST, 9, 3, SpinType::MINI);
     expect<Piece::T>("same cells without spin", wall, Rotation::WEST, 9, 3, SpinType::NONE);
+    expect<Piece::T, Step>("step wall mini", wall, Rotation::WEST, 9, 3, SpinType::MINI);
+    expect<Piece::T, Step>("step wall without spin", wall, Rotation::WEST, 9, 3, SpinType::NONE);
     expect<Piece::I>("I spin", board({0, 0, 0, 0, 0, 3, 6}), Rotation::NORTH, 7, 0, SpinType::MINI);
     expect<Piece::J>("J spin", board({0, 0, 2, 7}), Rotation::NORTH, 1, 0, SpinType::MINI);
     expect<Piece::L>("L spin", board({0, 0, 0, 0, 0, 2, 3, 2}), Rotation::NORTH, 8, 0, SpinType::MINI);
@@ -89,6 +92,11 @@ void test() {
     const auto shelf = board({9});
     expect<Piece::O, Step>("step drop", shelf, Rotation::NORTH, 0, 1, SpinType::NONE);
     expect<Piece::O>("sonic drop", shelf, Rotation::NORTH, 0, 1, SpinType::NONE, false);
+
+    // A direct hard drop still takes one input even with one-row soft drops.
+    const Move straight{Piece::T, Rotation::NORTH, 4, 0, SpinType::NONE};
+    check(PathFinder::get_input<Step, Piece::T>({}, straight, true) ==
+          PathFinder::Inputs{PathFinder::Input::HARD_DROP}, "direct hard drop");
 
     const auto blocked = board({0, 0, 0, 0, 1u << 21});
     expect<Piece::O>("blocked spawn", blocked, Rotation::NORTH, 4, 22, SpinType::NONE, false);
