@@ -1,3 +1,4 @@
+# Modified by Werewolf-Wu for rule tests for both backends.
 CXX = clang++
 
 FLAGS = -Wall -Wextra -Wshadow -Wmissing-declarations -Wconversion -fno-exceptions -std=c++23

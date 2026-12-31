@@ -1,3 +1,4 @@
+// Modified by Werewolf-Wu for MSVC kick table instantiation.
 #pragma once
 
 #include "header.hpp"

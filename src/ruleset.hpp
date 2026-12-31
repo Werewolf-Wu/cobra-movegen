@@ -1,3 +1,4 @@
+// Modified by Werewolf-Wu for optional spin and soft drop policies.
 #pragma once
 
 #include "header.hpp"

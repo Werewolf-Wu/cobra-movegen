@@ -1,3 +1,4 @@
+// Modified by Werewolf-Wu for shared input search.
 #pragma once
 
 #include "board.hpp"

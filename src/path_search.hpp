@@ -1,3 +1,4 @@
+// Modified by Werewolf-Wu for shared lock enumeration and input paths.
 #pragma once
 
 #include "header.hpp"

@@ -1,3 +1,4 @@
+// Modified by Werewolf-Wu for rule-based enumeration and portable shift arguments.
 #pragma once
 
 #include "../header.hpp"
