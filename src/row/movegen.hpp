@@ -446,7 +446,7 @@ private:
 
 public:
     MoveList(const BoardT b, const int y, const int force = 0) {
-        if constexpr (PathFinder::detail::enumerate_by_path<RulesT, p>)
+        if constexpr (PathFinder::detail::enumerate_by_path<RulesT>)
             PathFinder::detail::enumerate<RulesT, p>(b, force, moves);
         else if constexpr (checkTspin)
             generate_tspins(b, y, force);

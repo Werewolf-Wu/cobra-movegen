@@ -63,8 +63,8 @@ Inputs search(const BoardT& b, const bool useFinesse, const int force, Visit&& v
         int8_t y;
         uint16_t prev;
 
-        GhostMove(Rotation r, int x, int y, uint16_t i, SpinType s) :
-            r(r), s(s), x(static_cast<int8_t>(x)), y(static_cast<int8_t>(y)), prev(i) {}
+        GhostMove(Rotation rotation, int col, int row, uint16_t parent, SpinType spin) :
+            r(rotation), s(spin), x(static_cast<int8_t>(col)), y(static_cast<int8_t>(row)), prev(parent) {}
 
         static constexpr uint16_t root() { return std::numeric_limits<uint16_t>::max(); }
     };
@@ -231,7 +231,7 @@ Inputs search(const BoardT& b, const bool useFinesse, const int force, Visit&& v
     return {};
 }
 
-template <Ruleset RulesT, Piece p>
+template <Ruleset RulesT>
 constexpr bool enumerate_by_path = RulesT::SPINS == Policy::SpinRule::ALL_MINI_PLUS ||
     Policy::sonic_drop<RulesT>;
 
